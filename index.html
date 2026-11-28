@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>jsc's blog</title>
+  
+  <!-- 引入 MathJax 用于渲染数学公式 -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
   <style>
     /* ========== 全局变量 & 基础样式 ========== */
     :root {
@@ -73,7 +78,6 @@
     }
     .nav-links a:hover, .nav-links a.active { color: var(--theme-color); }
     
-    /* 移除了搜索框，只保留右侧工具 */
     .nav-tools { display: flex; align-items: center; gap: 16px; }
     .icon-btn {
       cursor: pointer; color: var(--text-sub); font-size: 1.2rem;
@@ -122,7 +126,7 @@
     .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
     .card-title::before { content: ''; width: 4px; height: 16px; background: var(--theme-color); border-radius: 2px; }
     
-    /* ======== 弹性标签 ======== */
+    /* 弹性标签 */
     .category-item { 
       display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-sub); 
       margin-bottom: 10px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
@@ -146,7 +150,6 @@
       z-index: 2; position: relative;
     }
 
-    /* 右侧标签云 */
     .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
     .tag-cloud-item {
       background: var(--bg-color); color: var(--text-sub); 
@@ -233,10 +236,10 @@
       <a class="active" data-view="home">主页</a>
       <a data-view="archive">归档</a>
       <a data-view="about">关于</a>
+      <a data-view="ide">IDE</a>
     </div>
     
     <div class="nav-tools">
-      <!-- 搜索框已移除 -->
       <div class="icon-btn" id="themeBtn" title="主题设置">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.53-.21-1.04-.58-1.41L12.7 16.88c-.36-.36-.58-.85-.58-1.41 0-1.38 1.12-2.5 2.5-2.5H17c2.76 0 5-2.24 5-5 0-3.31-4.48-6-10-6z"/><circle cx="6.5" cy="11.5" r="1.5" fill="currentColor"/><circle cx="9.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="11.5" r="1.5" fill="currentColor"/></svg>
       </div>
@@ -265,7 +268,6 @@
         <div class="profile-desc">一些碎碎念...</div>
       </div>
       
-      <!-- 左侧分类和标签 -->
       <div class="card">
         <div class="card-title">分类</div>
         <div class="category-item"><span>DFS</span><span>3</span></div>
@@ -298,6 +300,16 @@
         <p>你好，我是 jsc。</p>
         <p>一个用来记录日常碎碎念的地方。</p>
       </div>
+
+      <!-- 新增的 IDE 视图 -->
+      <div id="view-ide" class="view-other">
+        <h2>jsc IDE</h2>
+        <p>非常抱歉，由于 GitHub Pages 是纯静态托管，无法直接运行 C++14 的编译器（没有后端环境）。</p>
+        <p>如果需要在网页上刷算法题和测试代码，建议点击下方按钮前往专业的在线 IDE：</p>
+        <p style="margin-top: 20px;">
+          <a href="https://www.luogu.com.cn/ide" target="_blank" style="display: inline-block; background: var(--theme-color); color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;">前往洛谷在线 IDE</a>
+        </p>
+      </div>
     </main>
 
     <!-- 右侧边栏 -->
@@ -312,7 +324,6 @@
         </div>
       </div>
 
-      <!-- 右侧标签云 -->
       <div class="toc-card">
         <div class="toc-title">标签云</div>
         <div class="tag-cloud">
@@ -345,8 +356,9 @@
       <!-- 写作面板 -->
       <div id="adminBox" class="hidden-panel" style="margin-top:20px;">
         <h3>📝 写新文章</h3>
+        <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;">支持 Markdown，支持 <code>$数学公式$</code>。</p>
         <input id="titleInput" type="text" placeholder="文章标题">
-        <textarea id="bodyInput" placeholder="支持 Markdown 格式...&#10;&#10;例如：&#10;## 这是一个小标题&#10;**这里加粗**&#10;- 列表项"></textarea>
+        <textarea id="bodyInput" placeholder="支持 Markdown 格式...&#10;&#10;例如：&#10;## 这是一个小标题&#10;**这里加粗**&#10;- 列表项&#10;&#10;数学公式：$O(N \log N)$"></textarea>
         <button id="publishBtn" class="btn">发布文章</button>
       </div>
     </div>
@@ -359,7 +371,8 @@
     const views = {
       home: document.getElementById('view-home'),
       archive: document.getElementById('view-archive'),
-      about: document.getElementById('view-about')
+      about: document.getElementById('view-about'),
+      ide: document.getElementById('view-ide')
     };
 
     function switchView(viewName) {
@@ -441,7 +454,6 @@
       return `<p>${h}</p>`;
     }
 
-
     /* ================= 数据管理 ================= */
     function getPosts() {
       const data = localStorage.getItem('jsc_posts');
@@ -450,7 +462,7 @@
           id: Date.now(),
           title: "欢迎来到我的博客",
           date: new Date().toLocaleDateString('zh-CN'),
-          content: "这是第一篇文章。\n\n你可以**连点左边的名字三次**来验证密码，然后在这里发布自己的文章。"
+          content: "这是第一篇文章。\n\n你可以**连点左边的名字三次**来验证密码，然后在这里发布自己的文章。\n\n这里测试一下公式：$a^2 + b^2 = c^2$"
         }
       ];
     }
@@ -460,6 +472,7 @@
     }
 
     const postList = document.getElementById('postList');
+    
     function renderPosts() {
       const posts = getPosts();
       if (posts.length === 0) {
@@ -485,6 +498,11 @@
           <div class="post-body">${md(post.content)}</div>
         </article>
       `).join('');
+
+      // 每次渲染完文章，通知 MathJax 重新排版数学公式
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
     }
 
     window.deletePost = function(id) {
