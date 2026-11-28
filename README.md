@@ -1,2 +1,0 @@
-# jiangsicheng.github.io
-jsc
