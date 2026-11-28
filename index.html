@@ -1,374 +1,514 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>jsc</title>
+  <title>我的专栏</title>
   <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{
-      background:#0a0a1a;
-      min-height:100vh;
-      font-family:'Segoe UI', 'Quicksand', 'Varela Round', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
-      /* 圆角字体方案: Quicksand, Varela Round 都是圆润无衬线 */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', 'Varela Round', 'Segoe UI', system-ui, sans-serif;
+      background: #f5f7fa;
+      overflow-x: hidden;
     }
 
-    /* 全屏canvas背景 */
-    #bg{
-      position:fixed;
-      top:0;left:0;
-      width:100%;height:100%;
-      z-index:0;
-      display:block;
+    /* ===== 洛谷风格浅色动态背景 ===== */
+    #bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      background: linear-gradient(135deg, #e8f0fe 0%, #f3e8ff 30%, #e0f7ff 60%, #fce8f3 100%);
+      background-size: 300% 300%;
+      animation: bgShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes bgShift {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+    /* 光晕层 */
+    #bg::before,
+    #bg::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+    }
+    #bg::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #a8c8ff, transparent 70%);
+      top: -100px; left: -100px;
+      animation: float1 20s ease-in-out infinite alternate;
+    }
+    #bg::after {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #e0b0ff, transparent 70%);
+      bottom: -150px; right: -150px;
+      animation: float2 25s ease-in-out infinite alternate;
+    }
+    @keyframes float1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(120px, 80px) scale(1.2); }
+    }
+    @keyframes float2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-100px, -60px) scale(1.15); }
     }
 
-    /* 前景内容区 */
-    .wrap{
-      position:relative;
-      z-index:1;
-      max-width:1100px;
-      margin:0 auto;
-      padding:30px 20px 60px;
-      min-height:100vh;
-      display:flex;
-      flex-direction:column;
-      gap:28px;
+    /* ===== 前景容器 ===== */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+      min-height: 100vh;
     }
 
-    /* 顶部标题栏 */
-    .hd{
-      text-align:center;
-      padding:20px 16px;
+    /* ===== 顶部栏（模仿洛谷的简洁头部） ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      margin-bottom: 30px;
     }
-    .hd h1{
-      font-size:clamp(1.8rem, 5vw, 2.8rem);
-      font-weight:600;
-      letter-spacing:2px;
-      color:#fff;
-      text-shadow:0 0 20px rgba(180,120,255,.8), 0 0 40px rgba(100,200,255,.5), 0 0 70px rgba(255,100,200,.3);
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #b8d4ff, #dcc8ff);
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(120, 140, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      color: #fff;
+      font-weight: 600;
+      border: 3px solid #fff;
     }
-    .hd p{
-      margin-top:10px;
-      font-size:clamp(.85rem, 2.5vw, 1.05rem);
-      color:rgba(220,220,255,.75);
-      letter-spacing:1px;
-    }
-
-    /* 专栏卡片网格 */
-    .grid{
-      display:grid;
-      grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
-      gap:24px;
-    }
-
-    /* 卡片样式 - 半透明磨砂玻璃 */
-    .card{
-      background:rgba(20, 15, 45, .55);
-      backdrop-filter:blur(14px);
-      -webkit-backdrop-filter:blur(14px);
-      border:1px solid rgba(160, 140, 255, .18);
-      border-radius:28px;
-      padding:26px 24px;
-      box-shadow:0 20px 40px -12px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .03) inset;
-      transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease;
-      color:#e8e6ff;
-      display:flex;
-      flex-direction:column;
-      gap:14px;
-    }
-    .card:hover{
-      transform:translateY(-6px);
-      border-color:rgba(200, 160, 255, .45);
-      box-shadow:0 28px 55px -12px rgba(120, 80, 255, .45), 0 0 0 1px rgba(200, 160, 255, .15) inset;
+    /* 如果你有头像图片，把上面 .avatar 的 background 换掉，并在 img 里填入 src */
+    .avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
     }
 
-    /* 卡片内圆角字体强化 */
-    .card h2{
-      font-size:1.45rem;
-      font-weight:600;
-      letter-spacing:.5px;
-      color:#fff;
-      text-shadow:0 0 18px rgba(180, 130, 255, .6);
+    .info h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      letter-spacing: 0.5px;
     }
-    .card .desc{
-      font-size:.95rem;
-      line-height:1.7;
-      color:rgba(210, 205, 240, .85);
-      letter-spacing:.4px;
+    .info p {
+      font-size: 0.88rem;
+      color: #6b6b8a;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
     }
 
-    /* Markdown 示例区域 - 模拟渲染样式 */
-    .md{
-      background:rgba(0, 0, 0, .25);
-      border-radius:18px;
-      padding:16px 18px;
-      font-size:.9rem;
-      line-height:1.75;
-      color:rgba(225, 220, 255, .9);
-      border:1px solid rgba(160, 140, 255, .12);
-      font-family:'Segoe UI', 'Quicksand', 'Varela Round', system-ui, sans-serif;
-    }
-    .md strong{
-      color:#fff;
-      font-weight:600;
-    }
-    .md code{
-      background:rgba(120, 90, 200, .25);
-      padding:2px 8px;
-      border-radius:20px;
-      font-size:.85em;
-      color:#d4c8ff;
-      font-family:'SF Mono', 'Consolas', monospace;
-    }
-    .md .md-h{
-      display:block;
-      font-size:1.05rem;
-      font-weight:600;
-      color:#fff;
-      margin-bottom:6px;
-      letter-spacing:.5px;
-    }
-    .md .md-list{
-      display:flex;
-      flex-direction:column;
-      gap:4px;
-      padding-left:4px;
-    }
-    .md .md-list span{
-      position:relative;
-      padding-left:18px;
-    }
-    .md .md-list span::before{
-      content:'✦';
-      position:absolute;
-      left:0;
-      color:#b08aff;
-      font-size:.8rem;
+    /* ===== 专栏列表 ===== */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    /* 底部 */
-    .ft{
-      text-align:center;
-      padding:18px 12px;
-      font-size:.8rem;
-      color:rgba(180, 170, 220, .5);
-      letter-spacing:1px;
+    .card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px) saturate(130%);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: 0 8px 32px -8px rgba(120, 140, 255, 0.12), 0 0 0 1px rgba(255,255,255,0.6) inset;
+      color: #2a2a4a;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px -8px rgba(120, 140, 255, 0.22), 0 0 0 1px rgba(255,255,255,0.8) inset;
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .card .meta {
+      font-size: 0.78rem;
+      color: #9a9ab0;
+      margin-bottom: 14px;
+    }
+    .card .body {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #44446a;
+    }
+    .card .body h1, .card .body h2, .card .body h3 {
+      font-size: 1.05rem;
+      margin: 14px 0 6px;
+      color: #1a1a2e;
+    }
+    .card .body p { margin: 6px 0; }
+    .card .body code {
+      background: rgba(200, 210, 255, 0.4);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      color: #5a5aa0;
+      font-family: 'SF Mono', 'Consolas', monospace;
+    }
+    .card .body pre {
+      background: rgba(240, 242, 255, 0.7);
+      padding: 14px 18px;
+      border-radius: 14px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-size: 0.85rem;
+      border: 1px solid rgba(200, 210, 255, 0.5);
+    }
+    .card .body blockquote {
+      border-left: 3px solid #b8b0ff;
+      padding-left: 14px;
+      margin: 10px 0;
+      color: #6a6a90;
+    }
+    .card .body ul, .card .body ol { padding-left: 22px; margin: 8px 0; }
+    .card .body li { margin: 4px 0; }
+
+    .empty {
+      text-align: center;
+      padding: 80px 20px;
+      color: #9a9ab0;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+    }
+    .empty .icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
     }
 
-    /* 响应式小调整 */
-    @media (max-width:480px){
-      .card{padding:20px 18px;border-radius:22px}
-      .wrap{padding:16px 12px 40px;gap:20px}
-      .md{padding:14px 14px;font-size:.85rem}
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: #9a9ab0;
+      font-size: 0.95rem;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 40px 0 10px;
+      font-size: 0.78rem;
+      color: #b0b0c8;
+      letter-spacing: 1px;
+    }
+
+    /* ===== 博主入口（隐藏） ===== */
+    .token-box {
+      display: none;
+      margin-top: 30px;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(180, 180, 255, 0.4);
+      box-shadow: 0 8px 32px -8px rgba(120, 140, 255, 0.15);
+    }
+    .token-box h3 {
+      color: #1a1a2e;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .token-box input {
+      width: 100%;
+      background: rgba(240, 242, 255, 0.6);
+      border: 1px solid rgba(180, 180, 255, 0.4);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #2a2a4a;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      outline: none;
+      font-family: monospace;
+    }
+    .token-box .btn {
+      background: linear-gradient(135deg, #8ab4ff, #b8a0ff);
+      border: none;
+      border-radius: 40px;
+      padding: 10px 24px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    .token-box .btn:hover { opacity: 0.85; }
+
+    .admin {
+      display: none;
+      margin-top: 30px;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(180, 180, 255, 0.4);
+      box-shadow: 0 8px 32px -8px rgba(120, 140, 255, 0.15);
+    }
+    .admin h3 { color: #1a1a2e; font-size: 1rem; margin-bottom: 14px; }
+    .admin input, .admin textarea {
+      width: 100%;
+      background: rgba(240, 242, 255, 0.6);
+      border: 1px solid rgba(180, 180, 255, 0.4);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #2a2a4a;
+      font-size: 0.95rem;
+      font-family: inherit;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.25s;
+    }
+    .admin input:focus, .admin textarea:focus {
+      border-color: rgba(140, 160, 255, 0.8);
+    }
+    .admin textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .admin .btn {
+      background: linear-gradient(135deg, #8ab4ff, #b8a0ff);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 28px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    .admin .btn:hover { opacity: 0.85; }
+    .admin .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #9a9ab0;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .hint a { color: #8a9aff; }
+
+    @media (max-width: 480px) {
+      .card { padding: 20px 18px; border-radius: 16px; }
+      .wrap { padding: 0 14px 60px; }
+      .topbar { gap: 14px; padding: 22px 0 16px; }
+      .avatar { width: 52px; height: 52px; font-size: 1.3rem; }
+      .info h1 { font-size: 1.25rem; }
     }
   </style>
 </head>
 <body>
+  <div id="bg"></div>
 
-  <!-- 动态漩涡背景 -->
-  <canvas id="bg"></canvas>
-
-  <!-- 前景内容 -->
   <div class="wrap">
-    <header class="hd">
-      <h1>✨ 炫彩专栏</h1>
-      <p>流动的光影之间，记录我的思考</p>
+    <!-- 顶部栏：头像 + 信息 -->
+    <header class="topbar">
+      <div class="avatar">
+        <!-- 把下面的 👤 换成你的头像图片：<img src="头像URL" alt="头像"> -->
+        👤
+      </div>
+      <div class="info">
+        <h1>我的专栏</h1>
+        <p>记录思考 · 分享热爱</p>
+      </div>
     </header>
 
-    <section class="grid">
-      <!-- 卡片 1 -->
-      <article class="card">
-        <h2>🌊 关于这个网站</h2>
-        <p class="desc">用原生 Canvas 粒子动画打造炫彩漩涡背景，前景是一张张磨砂玻璃质感的专栏卡片。字体采用圆润的 Quicksand / Varela Round，阅读起来温柔舒服。</p>
-        <div class="md">
-          <span class="md-h">## 技术栈</span>
-          <div class="md-list">
-            <span>纯 <strong>HTML / CSS / JS</strong>，零依赖</span>
-            <span>GitHub Pages 免费托管</span>
-            <span>背景粒子数 <code>650</code>，流畅 60fps</span>
-          </div>
-        </div>
-      </article>
+    <!-- 专栏列表（由 GitHub Issues 自动填充） -->
+    <div id="list" class="list">
+      <div class="loading">正在加载专栏...</div>
+    </div>
 
-      <!-- 卡片 2 -->
-      <article class="card">
-        <h2>📝 如何自己写专栏</h2>
-        <p class="desc">直接把内容写在卡片里就行。每一张卡片就是一篇文章的摘要，支持 Markdown 常用语法。想加新卡片，复制一段 <code>&lt;article class="card"&gt;</code> 即可。</p>
-        <div class="md">
-          <span class="md-h">### 支持的格式</span>
-          <div class="md-list">
-            <span><strong>加粗</strong> 用 <code>**文字**</code></span>
-            <span>行内代码 <code>code</code></span>
-            <span>列表用 <code>✦</code> 自定义符号</span>
-          </div>
-        </div>
-      </article>
+    <!-- 博主入口（隐藏，连点标题 3 次出现） -->
+    <div id="tokenBox" class="token-box">
+      <h3>🔑 博主入口</h3>
+      <p class="hint" style="margin-bottom:12px;">
+        输入你的 GitHub Personal Access Token（需要 <code>repo</code> 权限）来解锁“添加专栏”功能。
+      </p>
+      <input id="tokenInput" type="password" placeholder="ghp_xxxxxxxxxxxx">
+      <button id="tokenBtn" class="btn">验证并解锁</button>
+      <p class="hint" style="margin-top:10px;">
+        Token 仅保存在当前浏览器内存中，关闭页面即失效。
+      </p>
+    </div>
 
-      <!-- 卡片 3 -->
-      <article class="card">
-        <h2>🎨 圆角字体方案</h2>
-        <p class="desc">字体优先使用系统自带的圆润无衬线体，若未安装则回退到 <code>system-ui</code>。中文会自动选用系统默认的圆体（如 macOS 的苹方、Windows 的微软雅黑 Light 也有圆润感）。</p>
-        <div class="md">
-          <span class="md-h">#### 字体栈</span>
-          <div class="md-list">
-            <span><code>Quicksand</code> — 英文圆体首选</span>
-            <span><code>Varela Round</code> — 备选圆体</span>
-            <span>中文自动回退系统圆润字体</span>
-          </div>
-        </div>
-      </article>
-    </section>
+    <!-- 写新专栏面板（验证后显示） -->
+    <div id="admin" class="admin">
+      <h3>📝 写新专栏</h3>
+      <input id="title" type="text" placeholder="专栏标题">
+      <textarea id="body" placeholder="支持 Markdown 格式...&#10;&#10;## 二级标题&#10;**加粗** 和 `代码`&#10;- 列表项"></textarea>
+      <button id="publish" class="btn">发布专栏</button>
+      <div class="hint">发布后会生成一条 GitHub Issue，并自动刷新到上方列表。</div>
+    </div>
 
-    <footer class="ft">© 2025 炫彩专栏 · 用光影记录每一个瞬间</footer>
+    <footer class="footer">© 2026 我的专栏 · 基于 GitHub Issues</footer>
   </div>
 
   <script>
-    (function(){
-      const cv = document.getElementById('bg');
-      const ct = cv.getContext('2d');
+    // ============================================================
+    // 请在这里替换成你自己的信息
+    // ============================================================
+    const OWNER = '你的GitHub用户名';   // 例如: 'octocat'
+    const REPO  = '你的仓库名';         // 例如: 'octocat.github.io'
+    // ============================================================
 
-      let W, H, CX, CY, MN;
-      let ps = [];
-      let tm = 0;
-      let af = null;
+    const API = 'https://api.github.com';
+    const LABEL = '专栏';
 
-      const N = 650;
+    const listEl = document.getElementById('list');
+    const adminEl = document.getElementById('admin');
+    const tokenBoxEl = document.getElementById('tokenBox');
+    const tokenInput = document.getElementById('tokenInput');
+    const tokenBtn = document.getElementById('tokenBtn');
+    const titleInput = document.getElementById('title');
+    const bodyInput = document.getElementById('body');
+    const publishBtn = document.getElementById('publish');
 
-      function init(){
-        const dp = window.devicePixelRatio || 1;
-        const dw = window.innerWidth;
-        const dh = window.innerHeight;
+    let token = '';
 
-        cv.width = dw * dp;
-        cv.height = dh * dp;
-        cv.style.width = dw + 'px';
-        cv.style.height = dh + 'px';
-
-        ct.setTransform(dp, 0, 0, dp, 0, 0);
-
-        W = dw;
-        H = dh;
-        CX = W / 2;
-        CY = H / 2;
-        MN = Math.min(W, H);
-
-        mkps();
+    // ---------- API 请求封装 ----------
+    async function api(path, opts = {}) {
+      const headers = {
+        'Accept': 'application/vnd.github.v3+json',
+        ...opts.headers
+      };
+      if (token) headers['Authorization'] = `token ${token}`;
+      const res = await fetch(`${API}${path}`, { ...opts, headers });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`API ${res.status}: ${err.slice(0, 200)}`);
       }
+      return res.json();
+    }
 
-      function mkps(){
-        ps = [];
-        for(let i = 0; i < N; i++){
-          const ag = Math.random() * Math.PI * 2;
-          const rf = 0.15 + Math.random() * 0.85;
-          const as = (0.002 + Math.random() * 0.008) * (Math.random() > 0.5 ? 1 : -1) * 1.5;
-          const rs = (Math.random() - 0.5) * 0.002;
-          const ho = Math.random() * 360;
-          const sz = 1.2 + Math.random() * 4.5;
-          const al = 0.4 + Math.random() * 0.6;
-          ps.push({
-            ag: ag,
-            rf: rf,
-            br: rf,
-            as: as,
-            rs: rs,
-            ho: ho,
-            sz: sz,
-            al: al,
-            ph: Math.random() * 100
-          });
+    // ---------- 极简 Markdown 渲染 ----------
+    function md(text) {
+      if (!text) return '';
+      let h = text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+      return `<p>${h}</p>`;
+    }
+
+    // ---------- 加载专栏列表 ----------
+    async function loadPosts() {
+      try {
+        const issues = await api(
+          `/repos/${OWNER}/${REPO}/issues?labels=${encodeURIComponent(LABEL)}&state=all&per_page=50`
+        );
+        if (!issues.length) {
+          listEl.innerHTML = `
+            <div class="empty">
+              <div class="icon">📭</div>
+              暂无专栏，博主正在酝酿中...
+            </div>`;
+          return;
         }
+        listEl.innerHTML = issues.map(iss => `
+          <article class="card">
+            <h2>${iss.title.replace(/</g, '&lt;')}</h2>
+            <div class="meta">${new Date(iss.created_at).toLocaleDateString('zh-CN')} · #${iss.number}</div>
+            <div class="body">${md(iss.body || '')}</div>
+          </article>
+        `).join('');
+      } catch (e) {
+        listEl.innerHTML = `<div class="loading">加载失败：${e.message}<br>请检查 OWNER/REPO 是否正确，或稍后重试。</div>`;
       }
+    }
 
-      function upd(){
-        tm += 1;
-        for(let p of ps){
-          p.ag += p.as;
-          const br = Math.sin(tm * 0.02 + p.ph) * 0.04;
-          p.rf = Math.min(1.1, Math.max(0.1, p.br + br + p.rs * 5));
-        }
+    // ---------- 验证 Token ----------
+    async function verifyToken() {
+      token = tokenInput.value.trim();
+      if (!token) { alert('请输入 Token'); return; }
+      tokenBtn.disabled = true;
+      tokenBtn.textContent = '验证中...';
+      try {
+        const user = await api('/user');
+        await api(`/repos/${OWNER}/${REPO}`);
+        adminEl.style.display = 'block';
+        tokenBoxEl.style.display = 'none';
+        alert(`✅ 欢迎，${user.login}。你现在可以发布专栏了。`);
+      } catch (e) {
+        alert('❌ Token 无效或没有该仓库的权限：' + e.message);
+        token = '';
+      } finally {
+        tokenBtn.disabled = false;
+        tokenBtn.textContent = '验证并解锁';
       }
+    }
 
-      function draw(){
-        ct.clearRect(0, 0, W, H);
-
-        const bg = ct.createRadialGradient(CX, CY, 0, CX, CY, MN * 0.85);
-        bg.addColorStop(0, 'rgba(20,10,40,0.9)');
-        bg.addColorStop(0.6, 'rgba(5,5,15,0.95)');
-        bg.addColorStop(1, 'rgba(0,0,0,1)');
-        ct.fillStyle = bg;
-        ct.fillRect(0, 0, W, H);
-
-        const hs = (tm * 0.6) % 360;
-        const mr = MN * 0.48;
-
-        for(let p of ps){
-          const r = p.rf * mr;
-          const x = CX + Math.cos(p.ag) * r;
-          const y = CY + Math.sin(p.ag) * r;
-
-          const hu = (p.ag * (180 / Math.PI) + p.ho + hs) % 360;
-          const sa = 90 + Math.sin(p.ag * 2 + tm * 0.05) * 10;
-          const li = 60 + Math.sin(p.ag * 3 + tm * 0.03) * 15;
-
-          ct.fillStyle = `hsl(${hu},${sa}%,${li}%)`;
-          ct.shadowColor = `hsl(${hu},100%,70%)`;
-          ct.shadowBlur = 12 + Math.sin(tm * 0.1 + p.ph) * 8;
-
-          ct.beginPath();
-          ct.arc(x, y, p.sz * (1 + Math.sin(tm * 0.05 + p.ph) * 0.2), 0, Math.PI * 2);
-          ct.fill();
-        }
-
-        const cg = ct.createRadialGradient(CX, CY, 0, CX, CY, MN * 0.22);
-        cg.addColorStop(0, `hsla(${hs + 180},90%,75%,0.32)`);
-        cg.addColorStop(1, `hsla(${hs},90%,60%,0)`);
-        ct.fillStyle = cg;
-        ct.shadowBlur = 0;
-        ct.shadowColor = 'transparent';
-        ct.beginPath();
-        ct.arc(CX, CY, MN * 0.22, 0, Math.PI * 2);
-        ct.fill();
-
-        ct.shadowBlur = 0;
-        ct.shadowColor = 'transparent';
+    // ---------- 发布专栏 ----------
+    async function publish() {
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      if (!title) { alert('请输入标题'); return; }
+      publishBtn.disabled = true;
+      publishBtn.textContent = '发布中...';
+      try {
+        await api(`/repos/${OWNER}/${REPO}/issues`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: title,
+            body: body,
+            labels: [LABEL]
+          })
+        });
+        titleInput.value = '';
+        bodyInput.value = '';
+        alert('✅ 发布成功！');
+        await loadPosts();
+      } catch (e) {
+        alert('❌ 发布失败：' + e.message);
+      } finally {
+        publishBtn.disabled = false;
+        publishBtn.textContent = '发布专栏';
       }
+    }
 
-      function loop(){
-        upd();
-        draw();
-        af = requestAnimationFrame(loop);
+    // ---------- 入口：连点标题 3 次 ----------
+    let clickCount = 0;
+    document.querySelector('.info h1').addEventListener('click', () => {
+      clickCount++;
+      if (clickCount >= 3) {
+        tokenBoxEl.style.display = 'block';
+        clickCount = 0;
       }
+      setTimeout(() => { clickCount = 0; }, 1000);
+    });
 
-      function rs(){
-        if(af){
-          cancelAnimationFrame(af);
-          af = null;
-        }
-        init();
-        loop();
-      }
+    tokenBtn.addEventListener('click', verifyToken);
+    publishBtn.addEventListener('click', publish);
 
-      let to;
-      window.addEventListener('resize', () => {
-        clearTimeout(to);
-        to = setTimeout(rs, 150);
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if(document.hidden){
-          if(af){
-            cancelAnimationFrame(af);
-            af = null;
-          }
-        }else{
-          if(!af) loop();
-        }
-      });
-
-      init();
-      loop();
-    })();
+    // 开始加载
+    loadPosts();
   </script>
-
 </body>
 </html>
