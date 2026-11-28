@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的博客</title>
+  <title>jsc's blog</title>
   <style>
     /* ========== 全局变量 & 基础样式 ========== */
     :root {
-      /* 默认白天模式 */
       --bg-color: #f4f6f9;
       --card-bg: #ffffff;
       --text-main: #333333;
@@ -15,15 +14,11 @@
       --border-color: #f0f2f5;
       --code-bg: #f4f6f9;
       --blockquote-bg: #fafafa;
-      
-      /* 动态主题色 (由 JS 控制) */
       --theme-color: #4a90e2; 
       --theme-color-light: #eef4ff;
-      
       --radius: 16px;
     }
 
-    /* 暗黑模式变量 */
     body.dark-mode {
       --bg-color: #18191a;
       --card-bg: #242526;
@@ -68,259 +63,122 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-    .nav-links {
-      display: flex;
-      gap: 24px;
-    }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-main);
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--theme-color); }
-    
-    /* 导航右侧工具区 */
-    .nav-tools {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .nav-search {
-      background: var(--bg-color);
-      border-radius: 20px;
-      padding: 6px 16px;
-      color: var(--text-sub);
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid transparent;
-      transition: background-color 0.3s;
-    }
-    .icon-btn {
       cursor: pointer;
-      color: var(--text-sub);
-      font-size: 1.2rem;
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      transition: all 0.2s;
     }
-    .icon-btn:hover {
-      background: var(--bg-color);
-      color: var(--text-main);
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a {
+      text-decoration: none; color: var(--text-main);
+      font-weight: 600; font-size: 0.95rem;
+      transition: color 0.2s; cursor: pointer;
     }
+    .nav-links a:hover, .nav-links a.active { color: var(--theme-color); }
+    
+    /* 移除了搜索框，只保留右侧工具 */
+    .nav-tools { display: flex; align-items: center; gap: 16px; }
+    .icon-btn {
+      cursor: pointer; color: var(--text-sub); font-size: 1.2rem;
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; transition: all 0.2s;
+    }
+    .icon-btn:hover { background: var(--bg-color); color: var(--text-main); }
 
     /* ========== 主题设置悬浮面板 ========== */
     .settings-panel {
-      position: absolute;
-      top: 70px;
-      right: 30px;
-      background: var(--card-bg);
-      padding: 20px;
-      border-radius: var(--radius);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      width: 320px;
-      display: none; /* 默认隐藏 */
-      z-index: 200;
+      position: absolute; top: 70px; right: 30px;
+      background: var(--card-bg); padding: 20px;
+      border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      width: 320px; display: none; z-index: 200;
       border: 1px solid var(--border-color);
-      transition: background-color 0.3s;
     }
-    .settings-panel.active {
-      display: block;
-      animation: fadeInDown 0.3s ease;
-    }
+    .settings-panel.active { display: block; animation: fadeInDown 0.3s ease; }
     @keyframes fadeInDown {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .setting-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    .setting-title {
-      font-size: 1rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .setting-title::before {
-      content: '';
-      width: 4px;
-      height: 16px;
-      background: var(--theme-color);
-      border-radius: 2px;
-    }
-    .reset-btn {
-      background: var(--bg-color);
-      border: none;
-      color: var(--text-main);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .color-preview {
-      background: var(--theme-color-light);
-      color: var(--theme-color);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: bold;
-    }
-    
-    /* 彩虹滑动条 */
-    .color-slider {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 24px;
-      border-radius: 12px;
-      outline: none;
-      background: linear-gradient(to right, #ff7a7a, #ffbf7a, #ffff7a, #7aff8e, #7acaff, #8a7aff, #ff7ae0);
-      cursor: pointer;
-    }
-    .color-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px;
-      height: 28px;
-      border-radius: 6px;
-      background: #fff;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-      border: 2px solid #fff;
-    }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .setting-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .setting-title::before { content: ''; width: 4px; height: 16px; background: var(--theme-color); border-radius: 2px; }
+    .reset-btn { background: var(--bg-color); border: none; color: var(--text-main); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+    .color-preview { background: var(--theme-color-light); color: var(--theme-color); padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
+    .color-slider { -webkit-appearance: none; width: 100%; height: 24px; border-radius: 12px; outline: none; background: linear-gradient(to right, #ff7a7a, #ffbf7a, #ffff7a, #7aff8e, #7acaff, #8a7aff, #ff7ae0); cursor: pointer; }
+    .color-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 28px; border-radius: 6px; background: #fff; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3); border: 2px solid #fff; }
 
     /* ========== 主体三栏布局 ========== */
     .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px;
-      display: flex;
-      gap: 24px;
-      align-items: flex-start;
+      max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      display: flex; gap: 24px; align-items: flex-start;
     }
 
     /* 左侧边栏 */
-    .sidebar-left {
-      width: 280px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      position: sticky;
-      top: 88px;
-    }
-    .profile-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
-      transition: background-color 0.3s;
-    }
-    .avatar-box {
-      width: 100%;
-      height: 220px;
-      border-radius: 12px;
-      background: var(--bg-color);
-      margin-bottom: 16px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      color: var(--text-sub);
-    }
+    .sidebar-left { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 88px; }
+    .profile-card { background: var(--card-bg); border-radius: var(--radius); padding: 24px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.03); }
+    .avatar-box { width: 100%; height: 220px; border-radius: 12px; background: var(--bg-color); margin-bottom: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center;}
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-    .profile-name { font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; cursor: pointer; }
+    .profile-name { font-size: 1.2rem; font-weight: 600; margin-bottom: 6px; cursor: pointer; user-select: none; }
     .profile-desc { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 16px; }
+    .admin-badge { display: none; background: #ff4d4f; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
 
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
-      transition: background-color 0.3s;
+    .card { background: var(--card-bg); border-radius: var(--radius); padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); }
+    .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .card-title::before { content: ''; width: 4px; height: 16px; background: var(--theme-color); border-radius: 2px; }
+    
+    /* ======== 弹性标签 ======== */
+    .category-item { 
+      display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-sub); 
+      margin-bottom: 10px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s, color 0.3s;
     }
-    .card-title {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-title::before {
-      content: '';
-      width: 4px; height: 16px;
-      background: var(--theme-color);
-      border-radius: 2px;
-    }
-    .category-item { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-sub); margin-bottom: 10px; }
-    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag-item {
-      background: var(--theme-color-light);
+    .category-item:hover {
+      transform: scale(1.15);
       color: var(--theme-color);
-      font-size: 0.8rem;
-      padding: 4px 12px;
-      border-radius: 6px;
-    }
-
-    /* 中间文章区 */
-    .main-content {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .post-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 30px 40px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
-      transition: background-color 0.3s;
-    }
-    .post-meta-top { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 16px; display: flex; gap: 16px; }
-    .post-title {
-      font-size: 1.8rem;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 16px;
-      line-height: 1.4;
-      border-left: 5px solid var(--theme-color);
-      padding-left: 16px;
-    }
-    .post-info-tags {
-      display: flex;
-      gap: 12px;
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      align-items: center;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 20px;
-      margin-bottom: 20px;
-    }
-    .info-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-color);
-      padding: 4px 12px;
-      border-radius: 6px;
-      color: var(--theme-color);
+      background-color: var(--bg-color);
     }
     
-    /* 文章正文 Markdown */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-item { 
+      background: var(--theme-color-light); color: var(--theme-color); 
+      font-size: 0.8rem; padding: 4px 12px; border-radius: 6px; cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+    }
+    .tag-item:hover {
+      transform: scale(1.25);
+      box-shadow: 0 4px 12px var(--theme-color-light);
+      z-index: 2; position: relative;
+    }
+
+    /* 右侧标签云 */
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-cloud-item {
+      background: var(--bg-color); color: var(--text-sub); 
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s, background-color 0.3s;
+    }
+    .tag-cloud-item:hover {
+      transform: scale(1.3);
+      color: var(--theme-color);
+      background: var(--theme-color-light);
+      z-index: 2; position: relative;
+    }
+
+    /* 中间内容区 */
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    
+    .view-home { display: flex; flex-direction: column; gap: 20px; }
+    .post-card { background: var(--card-bg); border-radius: var(--radius); padding: 30px 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); position: relative; }
+    
+    .del-btn {
+      position: absolute; top: 20px; right: 20px;
+      background: #ff4d4f; color: #fff; border: none;
+      padding: 4px 12px; border-radius: 6px; font-size: 0.8rem;
+      cursor: pointer; display: none;
+    }
+    body.is-admin .del-btn { display: block; }
+
+    .post-meta-top { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 16px; display: flex; gap: 16px; }
+    .post-title { font-size: 1.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 16px; line-height: 1.4; border-left: 5px solid var(--theme-color); padding-left: 16px; }
+    .post-info-tags { display: flex; gap: 12px; font-size: 0.85rem; color: var(--text-sub); align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 20px; }
+    .info-item { display: flex; align-items: center; gap: 4px; background: var(--bg-color); padding: 4px 12px; border-radius: 6px; color: var(--theme-color); }
+    
     .post-body { font-size: 1rem; line-height: 1.8; color: var(--text-main); }
     .post-body h1, .post-body h2, .post-body h3 { margin: 24px 0 12px; color: var(--text-main); }
     .post-body h2 { font-size: 1.4rem; }
@@ -330,24 +188,28 @@
     .post-body pre { background: var(--bg-color); padding: 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; }
     .post-body blockquote { border-left: 4px solid var(--theme-color); padding-left: 16px; color: var(--text-sub); margin-bottom: 16px; background: var(--blockquote-bg); padding: 10px 16px; border-radius: 4px; }
 
+    .view-other { display: none; background: var(--card-bg); border-radius: var(--radius); padding: 40px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); min-height: 400px; }
+    .view-other h2 { margin-bottom: 20px; font-size: 1.5rem; }
+    .view-other p { color: var(--text-sub); margin-bottom: 10px; }
+
     /* 右侧边栏 */
-    .sidebar-right { width: 200px; flex-shrink: 0; position: sticky; top: 88px; }
+    .sidebar-right { width: 200px; flex-shrink: 0; position: sticky; top: 88px; display: flex; flex-direction: column; gap: 20px; }
     .toc-card { background: var(--card-bg); border-radius: var(--radius); padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); }
     .toc-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
     .toc-list { display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; color: var(--text-sub); }
     .toc-list div { display: flex; align-items: center; gap: 8px; }
     .toc-num { background: var(--theme-color-light); color: var(--theme-color); width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; }
 
-    /* 隐藏的博主面板 */
+    /* 博主面板 */
     .hidden-panel { display: none; background: var(--card-bg); border-radius: var(--radius); padding: 24px; margin-top: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
     .hidden-panel h3 { font-size: 1.1rem; margin-bottom: 16px; }
     .hidden-panel input, .hidden-panel textarea { width: 100%; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px; font-size: 0.95rem; margin-bottom: 12px; outline: none; color: var(--text-main); font-family: inherit; }
     .hidden-panel textarea { min-height: 120px; resize: vertical; }
     .hidden-panel .btn { background: var(--theme-color); color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .hidden-panel .btn:hover { opacity: 0.9; }
     
     .loading, .empty { text-align: center; padding: 60px 20px; color: var(--text-sub); background: var(--card-bg); border-radius: var(--radius); }
 
-    /* 响应式 */
     @media (max-width: 992px) { .sidebar-right { display: none; } }
     @media (max-width: 768px) {
       .container { flex-direction: column; }
@@ -362,70 +224,83 @@
 </head>
 <body>
 
-  <!-- 顶部导航 -->
   <nav class="navbar">
-    <div class="nav-logo">
+    <div class="nav-logo" id="logoBtn">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-      poxiao's blog
+      jsc's blog
     </div>
     <div class="nav-links">
-      <a href="#" style="color:var(--theme-color)">主页</a>
-      <a href="#">归档</a>
-      <a href="#">关于</a>
+      <a class="active" data-view="home">主页</a>
+      <a data-view="archive">归档</a>
+      <a data-view="about">关于</a>
     </div>
     
     <div class="nav-tools">
-      <div class="nav-search">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        搜索
-      </div>
-      <!-- 调色盘按钮 -->
+      <!-- 搜索框已移除 -->
       <div class="icon-btn" id="themeBtn" title="主题设置">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.53-.21-1.04-.58-1.41L12.7 16.88c-.36-.36-.58-.85-.58-1.41 0-1.38 1.12-2.5 2.5-2.5H17c2.76 0 5-2.24 5-5 0-3.31-4.48-6-10-6z"/><circle cx="6.5" cy="11.5" r="1.5" fill="currentColor"/><circle cx="9.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="11.5" r="1.5" fill="currentColor"/></svg>
       </div>
-      <!-- 暗黑模式按钮 -->
       <div class="icon-btn" id="darkBtn" title="切换模式">
         <span id="darkIcon">🌙</span>
       </div>
     </div>
 
-    <!-- 悬浮主题设置面板 -->
     <div class="settings-panel" id="settingsPanel">
       <div class="setting-item">
-        <div class="setting-title">
-          主题色
-          <button class="reset-btn" id="resetColor">↺</button>
-        </div>
-        <div class="color-preview" id="colorHex">#4A90E2</div>
+        <div class="setting-title">主题色 <button class="reset-btn" id="resetColor">↺</button></div>
+        <div class="color-preview" id="colorHex">Hue: 210</div>
       </div>
       <input type="range" class="color-slider" id="hueSlider" min="0" max="360" value="210">
     </div>
   </nav>
 
   <div class="container">
-    <!-- 左侧信息 -->
+    <!-- 左侧边栏 -->
     <aside class="sidebar-left">
       <div class="profile-card">
-        <div class="avatar-box">👤</div>
-        <div class="profile-name" id="myName">poxiao</div>
+        <div class="avatar-box">
+          <img src="https://cdn.luogu.com.cn/upload/usericon/2108669.png" alt="jsc头像" onerror="this.style.display='none'; this.parentElement.innerHTML='👤';">
+        </div>
+        <div class="profile-name" id="myName">jsc <span class="admin-badge" id="adminBadge">博主</span></div>
         <div class="profile-desc">一些碎碎念...</div>
       </div>
+      
+      <!-- 左侧分类和标签 -->
       <div class="card">
         <div class="card-title">分类</div>
-        <div class="category-item"><span>OI</span><span>3</span></div>
+        <div class="category-item"><span>DFS</span><span>3</span></div>
       </div>
       <div class="card">
         <div class="card-title">标签</div>
-        <div class="tag-list"><span class="tag-item">洛谷</span></div>
+        <div class="tag-list">
+          <span class="tag-item">DFS</span>
+          <span class="tag-item">算法</span>
+          <span class="tag-item">洛谷</span>
+        </div>
       </div>
     </aside>
 
-    <!-- 中间文章列表 -->
-    <main class="main-content" id="postList">
-      <div class="loading">正在加载文章列表...</div>
+    <!-- 中间文章区 -->
+    <main class="main-content">
+      <div id="view-home" class="view-home">
+        <div id="postList">
+          <div class="loading">正在加载文章...</div>
+        </div>
+      </div>
+      
+      <div id="view-archive" class="view-other">
+        <h2>文章归档</h2>
+        <p>这里之后会按时间轴展示所有文章。</p>
+      </div>
+      
+      <div id="view-about" class="view-other">
+        <h2>关于我</h2>
+        <p>你好，我是 jsc。</p>
+        <p>一个用来记录日常碎碎念的地方。</p>
+      </div>
     </main>
 
-    <!-- 右侧目录 -->
+    <!-- 右侧边栏 -->
     <aside class="sidebar-right">
       <div class="toc-card">
         <div class="toc-title">目录</div>
@@ -436,46 +311,77 @@
           <div><span class="toc-num">4</span> 关于治理</div>
         </div>
       </div>
+
+      <!-- 右侧标签云 -->
+      <div class="toc-card">
+        <div class="toc-title">标签云</div>
+        <div class="tag-cloud">
+          <span class="tag-cloud-item">DFS</span>
+          <span class="tag-cloud-item">OI</span>
+          <span class="tag-cloud-item">洛谷</span>
+          <span class="tag-cloud-item">随笔</span>
+          <span class="tag-cloud-item">算法</span>
+          <span class="tag-cloud-item">C++</span>
+          <span class="tag-cloud-item">开发</span>
+          <span class="tag-cloud-item">前端</span>
+        </div>
+      </div>
     </aside>
   </div>
 
-  <!-- 博主入口（连点名字3次出现） -->
+  <!-- 密码验证和写作面板 -->
   <div class="container" style="margin-top: 20px;">
     <div style="width:280px; flex-shrink:0;"></div>
     <div style="flex:1;">
-      <div id="tokenBox" class="hidden-panel">
+      
+      <!-- 密码验证面板 -->
+      <div id="loginBox" class="hidden-panel">
         <h3>🔑 博主入口</h3>
-        <p style="font-size:0.85rem; color:var(--text-sub); margin-bottom:12px;">输入 GitHub Token (需 repo 权限)。</p>
-        <input id="tokenInput" type="password" placeholder="ghp_xxxxxxxxxxxx">
-        <button id="tokenBtn" class="btn">验证解锁</button>
+        <p style="font-size:0.85rem; color:var(--text-sub); margin-bottom:12px;">输入密码以解锁发文和删除权限。</p>
+        <input id="pwdInput" type="password" placeholder="请输入密码">
+        <button id="loginBtn" class="btn">解锁</button>
       </div>
+
+      <!-- 写作面板 -->
       <div id="adminBox" class="hidden-panel" style="margin-top:20px;">
-        <h3>📝 发文章 (同步到 GitHub)</h3>
+        <h3>📝 写新文章</h3>
         <input id="titleInput" type="text" placeholder="文章标题">
-        <textarea id="bodyInput" placeholder="支持 Markdown..."></textarea>
-        <button id="publishBtn" class="btn">发布</button>
+        <textarea id="bodyInput" placeholder="支持 Markdown 格式...&#10;&#10;例如：&#10;## 这是一个小标题&#10;**这里加粗**&#10;- 列表项"></textarea>
+        <button id="publishBtn" class="btn">发布文章</button>
       </div>
     </div>
     <div style="width:200px; flex-shrink:0;"></div>
   </div>
 
   <script>
-    // 替换为你的 GitHub 信息
-    const OWNER = '你的GitHub用户名';   
-    const REPO  = '你的仓库名';         
-    const LABEL = '专栏';
-    const API = 'https://api.github.com';
+    /* ================= 视图切换 ================= */
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const views = {
+      home: document.getElementById('view-home'),
+      archive: document.getElementById('view-archive'),
+      about: document.getElementById('view-about')
+    };
 
-    let token = '';
-
-    /* ================= 主题换色与暗黑模式逻辑 ================= */
-    
-    // 生成 HSL 颜色，固定饱和度和亮度确保文字可读性
-    function getColorStr(hue) {
-      return `hsl(${hue}, 70%, 55%)`;
+    function switchView(viewName) {
+      Object.values(views).forEach(v => v.style.display = 'none');
+      if(views[viewName]) views[viewName].style.display = 'block';
+      
+      navLinks.forEach(link => {
+        if(link.dataset.view === viewName) link.classList.add('active');
+        else link.classList.remove('active');
+      });
     }
 
-    // 初始化主题色 (默认色相 210 -> #4a90e2)
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => switchView(link.dataset.view));
+    });
+
+    document.getElementById('logoBtn').addEventListener('click', () => switchView('home'));
+
+
+    /* ================= 主题换色与暗黑模式 ================= */
+    function getColorStr(hue) { return `hsl(${hue}, 70%, 55%)`; }
+
     const hueSlider = document.getElementById('hueSlider');
     const colorHex = document.getElementById('colorHex');
     const themeBtn = document.getElementById('themeBtn');
@@ -483,66 +389,40 @@
     const darkBtn = document.getElementById('darkBtn');
     const darkIcon = document.getElementById('darkIcon');
 
-    // 更新 CSS 变量
     function updateThemeColor(hue) {
       const color = getColorStr(hue);
       document.documentElement.style.setProperty('--theme-color', color);
-      // 浅色背景变体，用于标签底色
       document.documentElement.style.setProperty('--theme-color-light', `hsla(${hue}, 70%, 55%, 0.15)`);
-      
-      // 模拟 HEX 显示（简单转一下色号，也可以用别的算法）
-      // 这里直接显示 HSL 字符串，如果你想显示 HEX，需要写一个 HSL 转 HEX 函数
       colorHex.innerText = `Hue: ${hue}`;
     }
 
-    // 默认加载时应用一次
     updateThemeColor(210); 
 
-    // 滑动条事件
-    hueSlider.addEventListener('input', (e) => {
-      updateThemeColor(e.target.value);
-    });
+    hueSlider.addEventListener('input', (e) => updateThemeColor(e.target.value));
 
-    // 重置按钮
     document.getElementById('resetColor').addEventListener('click', () => {
       hueSlider.value = 210;
       updateThemeColor(210);
     });
 
-    // 点击调色盘打开/关闭面板
     themeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       settingsPanel.classList.toggle('active');
     });
 
-    // 点击页面其他地方关闭面板
     document.addEventListener('click', (e) => {
       if (!settingsPanel.contains(e.target) && e.target !== themeBtn) {
         settingsPanel.classList.remove('active');
       }
     });
 
-    // 暗黑模式切换
     darkBtn.addEventListener('click', () => {
       document.body.classList.toggle('dark-mode');
-      if (document.body.classList.contains('dark-mode')) {
-        darkIcon.innerText = '☀️';
-      } else {
-        darkIcon.innerText = '🌙';
-      }
+      darkIcon.innerText = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
     });
 
 
-    /* ================= 博客内容读取逻辑 ================= */
-    
-    async function api(path, opts = {}) {
-      const headers = { 'Accept': 'application/vnd.github.v3+json', ...opts.headers };
-      if (token) headers['Authorization'] = `token ${token}`;
-      const res = await fetch(`${API}${path}`, { ...opts, headers });
-      if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-      return res.json();
-    }
-
+    /* ================= Markdown 渲染 ================= */
     function md(text) {
       if (!text) return '';
       let h = text
@@ -561,92 +441,118 @@
       return `<p>${h}</p>`;
     }
 
-    const postList = document.getElementById('postList');
-    async function loadPosts() {
-      try {
-        const issues = await api(`/repos/${OWNER}/${REPO}/issues?labels=${encodeURIComponent(LABEL)}&state=all&per_page=50`);
-        if (!issues.length) {
-          postList.innerHTML = '<div class="empty">暂无文章，博主正在酝酿中...</div>';
-          return;
+
+    /* ================= 数据管理 ================= */
+    function getPosts() {
+      const data = localStorage.getItem('jsc_posts');
+      return data ? JSON.parse(data) : [
+        {
+          id: Date.now(),
+          title: "欢迎来到我的博客",
+          date: new Date().toLocaleDateString('zh-CN'),
+          content: "这是第一篇文章。\n\n你可以**连点左边的名字三次**来验证密码，然后在这里发布自己的文章。"
         }
-        postList.innerHTML = issues.map(iss => `
-          <article class="post-card">
-            <div class="post-meta-top">
-              <span>📄 ${iss.body ? iss.body.length : 0} 字</span>
-              <span>⏱ ${Math.max(1, Math.ceil((iss.body ? iss.body.length : 0) / 200))} 分钟</span>
-            </div>
-            <h1 class="post-title">${iss.title.replace(/</g, '&lt;')}</h1>
-            <div class="post-info-tags">
-              <span class="info-item">📅 ${new Date(iss.created_at).toLocaleDateString('zh-CN')}</span>
-              <span class="info-item">📁 OI</span>
-              <span class="info-item" style="background:var(--theme-color-light);"># 洛谷</span>
-            </div>
-            <div class="post-body">${md(iss.body || '')}</div>
-          </article>
-        `).join('');
-      } catch (e) {
-        postList.innerHTML = `<div class="loading">加载失败：${e.message}</div>`;
-      }
+      ];
     }
 
-    // 权限登录（连点名字）
-    const tokenBox = document.getElementById('tokenBox');
+    function savePosts(posts) {
+      localStorage.setItem('jsc_posts', JSON.stringify(posts));
+    }
+
+    const postList = document.getElementById('postList');
+    function renderPosts() {
+      const posts = getPosts();
+      if (posts.length === 0) {
+        postList.innerHTML = '<div class="empty">暂无文章。</div>';
+        return;
+      }
+      
+      posts.sort((a,b) => b.id - a.id);
+      
+      postList.innerHTML = posts.map(post => `
+        <article class="post-card">
+          <button class="del-btn" onclick="deletePost(${post.id})">删除</button>
+          <div class="post-meta-top">
+            <span>📄 ${post.content.length} 字</span>
+            <span>⏱ ${Math.max(1, Math.ceil(post.content.length / 200))} 分钟</span>
+          </div>
+          <h1 class="post-title">${post.title.replace(/</g, '&lt;')}</h1>
+          <div class="post-info-tags">
+            <span class="info-item">📅 ${post.date}</span>
+            <span class="info-item">📁 DFS</span>
+            <span class="info-item" style="background:var(--theme-color-light);"># 洛谷</span>
+          </div>
+          <div class="post-body">${md(post.content)}</div>
+        </article>
+      `).join('');
+    }
+
+    window.deletePost = function(id) {
+      if(!confirm('确定要删除这篇文章吗？')) return;
+      let posts = getPosts();
+      posts = posts.filter(p => p.id !== id);
+      savePosts(posts);
+      renderPosts();
+    }
+
+
+    /* ================= 密码验证与写作 ================= */
+    const ADMIN_PASSWORD = 'jp123123';
+    const loginBox = document.getElementById('loginBox');
     const adminBox = document.getElementById('adminBox');
+    const loginBtn = document.getElementById('loginBtn');
+    const pwdInput = document.getElementById('pwdInput');
+    const publishBtn = document.getElementById('publishBtn');
+    
     let clickCount = 0;
     document.getElementById('myName').addEventListener('click', () => {
       clickCount++;
       if (clickCount >= 3) {
-        tokenBox.style.display = 'block';
+        loginBox.style.display = 'block';
         clickCount = 0;
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       }
       setTimeout(() => { clickCount = 0; }, 1000);
     });
 
-    document.getElementById('tokenBtn').addEventListener('click', async () => {
-      token = document.getElementById('tokenInput').value.trim();
-      if(!token) return alert('请输入 Token');
-      const btn = document.getElementById('tokenBtn');
-      btn.textContent = '验证中...';
-      try {
-        const user = await api('/user');
-        await api(`/repos/${OWNER}/${REPO}`);
-        tokenBox.style.display = 'none';
+    loginBtn.addEventListener('click', () => {
+      const pwd = pwdInput.value.trim();
+      if (pwd === ADMIN_PASSWORD) {
+        document.body.classList.add('is-admin');
+        document.getElementById('adminBadge').style.display = 'inline-block';
+        loginBox.style.display = 'none';
         adminBox.style.display = 'block';
-        alert(`✅ 欢迎，${user.login}。写文章功能已解锁。`);
-      } catch (e) {
-        alert('❌ 验证失败：' + e.message);
-        token = '';
-        btn.textContent = '验证解锁';
+        pwdInput.value = '';
+        alert('✅ 验证成功，欢迎博主！');
+      } else {
+        alert('❌ 密码错误');
       }
     });
 
-    document.getElementById('publishBtn').addEventListener('click', async () => {
+    publishBtn.addEventListener('click', () => {
       const title = document.getElementById('titleInput').value.trim();
-      const body = document.getElementById('bodyInput').value.trim();
-      if(!title) return alert('请输入标题');
-      const btn = document.getElementById('publishBtn');
-      btn.disabled = true;
-      btn.textContent = '发布中...';
-      try {
-        await api(`/repos/${OWNER}/${REPO}/issues`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: title, body: body, labels: [LABEL] })
-        });
-        document.getElementById('titleInput').value = '';
-        document.getElementById('bodyInput').value = '';
-        alert('✅ 发布成功！');
-        loadPosts();
-      } catch (e) {
-        alert('❌ 发布失败：' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '发布';
-      }
+      const content = document.getElementById('bodyInput').value.trim();
+      if (!title) return alert('请输入标题');
+      
+      const posts = getPosts();
+      posts.push({
+        id: Date.now(),
+        title: title,
+        date: new Date().toLocaleDateString('zh-CN'),
+        content: content
+      });
+      
+      savePosts(posts);
+      
+      document.getElementById('titleInput').value = '';
+      document.getElementById('bodyInput').value = '';
+      alert('✅ 发布成功！');
+      
+      switchView('home');
+      renderPosts();
     });
 
-    loadPosts();
+    renderPosts();
   </script>
 </body>
 </html>
